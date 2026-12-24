@@ -153,6 +153,12 @@ footer{padding:22px 0 30px;border-color:var(--line);font-size:8px;letter-spacing
  .apply{padding:11px 10px;font-size:8px;letter-spacing:.1em}.bottomline{gap:16px;padding-top:26px}
  footer{line-height:1.8}
 }
+/* collaboration / sponsorship enquiry */
+.collab-cta{display:flex;justify-content:center;padding:34px 0 8px;border-top:1px solid rgba(232,218,194,.14);margin-top:28px}
+.collab-button{border:1px solid #d9ad68;color:#e4bd82;background:transparent;padding:16px 24px;font:10px "DM Mono",monospace;letter-spacing:.18em;text-transform:uppercase;cursor:pointer;transition:.2s}
+.collab-button:hover{background:#d9ad68;color:#17120b}
+.conditional-field[hidden]{display:none!important}
+@media(max-width:700px){.collab-cta{padding:25px 0 5px}.collab-button{width:100%;padding:16px 12px;font-size:8px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}.role,.bottomline,footer{opacity:1;transform:none}}
 
 
@@ -581,6 +587,7 @@ footer span:first-child{color:#e4d8c6}
   </section>
  </main>
  <footer><span>FLIXOSOL © 2026</span><span>STORIES / SHORT FILMS / SOCIAL</span><span>MADE BY YOUNG CREATORS</span></footer>
+ <div class="collab-cta"><button class="collab-button" id="openCollab" type="button">COLLABORATION / SPONSORSHIP ↗</button></div>
 </div>
 
 <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
@@ -604,6 +611,30 @@ footer span:first-child{color:#e4d8c6}
   </form>
  </div>
 </div>
+<div class="overlay" id="collabOverlay" role="dialog" aria-modal="true" aria-labelledby="collab-title">
+ <div class="dialog">
+  <div class="dialog-top">
+   <div><div class="modal-kicker">FLIXOSOL / PARTNERSHIPS</div><h2 id="collab-title">Build something together.</h2></div>
+   <button class="close" id="closeCollab" aria-label="Close dialogue" type="button">×</button>
+  </div>
+  <form id="collabForm">
+   <div class="fields">
+    <div class="field"><label for="collabName">Full name *</label><input id="collabName" name="name" required autocomplete="name" placeholder="Your name"></div>
+    <div class="field"><label for="collabType">I am interested in *</label><select id="collabType" name="type" required><option value="" disabled selected>Select an option</option><option value="Collaborator">Collaborator</option><option value="Sponsor">Sponsor</option></select></div>
+    <div class="field"><label for="collabEmail">Email address *</label><input id="collabEmail" name="email" type="email" required autocomplete="email" placeholder="you@example.com"></div>
+    <div class="field"><label for="collabPhone">Phone number *</label><input id="collabPhone" name="phone" type="tel" required autocomplete="tel" placeholder="Your phone number"></div>
+    <div class="field full"><label for="collabOrg">Company / organisation (if any)</label><input id="collabOrg" name="organisation" placeholder="Name of your company or organisation"></div>
+    <div class="field full"><label for="collabAbout">Tell us about your proposal *</label><textarea id="collabAbout" name="about" required placeholder="How would you like to work with Flixosol?"></textarea></div>
+    <div class="field full conditional-field" id="productField" hidden><label for="productDetails">Product details *</label><textarea id="productDetails" name="productDetails" placeholder="Product name, category, quantity, and what you would like to provide..."></textarea></div>
+    <div class="field full conditional-field" id="amountField" hidden><label for="sponsorAmount">Sponsorship amount / value *</label><input id="sponsorAmount" name="sponsorAmount" placeholder="e.g. ₹10,000 or product/in-kind support"></div>
+   </div>
+   <label class="truth"><input id="collabTruth" type="checkbox" required><span>I confirm that <strong>all the information I have shared is 100% true and accurate</strong>.</span></label>
+   <button class="appeal" id="collabSubmit" type="submit" disabled>SEND ENQUIRY VIA WHATSAPP ↗</button>
+   <p class="fine">WhatsApp will open with your enquiry pre-filled. Review the details and send the message to Flixosol.</p>
+  </form>
+ </div>
+</div>
+
 <script>
 const overlay=document.getElementById('overlay'), roleField=document.getElementById('role'), truth=document.getElementById('truth'), appeal=document.getElementById('appeal'), form=document.getElementById('applyForm');
 function openDialog(role){roleField.value=role;overlay.classList.add('open');document.body.style.overflow='hidden';setTimeout(()=>document.getElementById('name').focus(),50)}
@@ -630,6 +661,45 @@ form.addEventListener('submit',e=>{
   '',
   'Confirmation: I confirm that all information shared is 100% real and accurate.',
   'I have read and accepted the unpaid, project-based opportunity terms.'
+ ].join('\n');
+ window.open('https://wa.me/918135055154?text='+encodeURIComponent(message),'_blank','noopener');
+});
+
+
+const collabOverlay=document.getElementById('collabOverlay');
+const collabForm=document.getElementById('collabForm');
+const collabType=document.getElementById('collabType');
+const productField=document.getElementById('productField');
+const amountField=document.getElementById('amountField');
+const productDetails=document.getElementById('productDetails');
+const sponsorAmount=document.getElementById('sponsorAmount');
+const collabTruth=document.getElementById('collabTruth');
+const collabSubmit=document.getElementById('collabSubmit');
+function closeCollab(){collabOverlay.classList.remove('open');document.body.style.overflow=''}
+document.getElementById('openCollab').addEventListener('click',()=>{collabOverlay.classList.add('open');document.body.style.overflow='hidden';setTimeout(()=>document.getElementById('collabName').focus(),50)});
+document.getElementById('closeCollab').addEventListener('click',closeCollab);
+collabOverlay.addEventListener('click',e=>{if(e.target===collabOverlay)closeCollab()});
+collabType.addEventListener('change',()=>{
+ const sponsor=collabType.value==='Sponsor';
+ productField.hidden=!sponsor;amountField.hidden=!sponsor;
+ productDetails.required=sponsor;sponsorAmount.required=sponsor;
+});
+collabTruth.addEventListener('change',()=>collabSubmit.disabled=!collabTruth.checked);
+collabForm.addEventListener('submit',e=>{
+ e.preventDefault();
+ if(!collabForm.reportValidity()||!collabTruth.checked)return;
+ const d=new FormData(collabForm);
+ const message=[
+  'FLIXOSOL — COLLABORATION / SPONSORSHIP ENQUIRY','',
+  'Name: '+d.get('name'),
+  'Enquiry type: '+d.get('type'),
+  'Email: '+d.get('email'),
+  'Phone: '+d.get('phone'),
+  'Company / Organisation: '+(d.get('organisation')||'Not provided'),
+  'Proposal: '+d.get('about'),
+  ...(d.get('type')==='Sponsor'?['Product details: '+d.get('productDetails'),'Sponsorship amount / value: '+d.get('sponsorAmount')]:[]),
+  '',
+  'Confirmation: I confirm that all information shared is 100% true and accurate.'
  ].join('\n');
  window.open('https://wa.me/918135055154?text='+encodeURIComponent(message),'_blank','noopener');
 });
